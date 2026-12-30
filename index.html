@@ -1,0 +1,245 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Veri Yapıları Atölyesi</title>
+<meta name="claude:search" content="Etkileşimli veri yapıları öğrenme paneli. Dizi, bağlı liste, yığıt, kuyruk, hash, AVL ağacı, heap, ayrık küme, graf ve trie üzerinde düğmelerle veya komutla işlem yapılır; animasyonlu adımlar, kod vurgulama ve adım geçmişiyle izlenir.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f4fa;--card:#fff;--ink:#191b2e;--mut:#62667f;--line:#e0e2ef;--acc:#5146e5;--soft:#eceafd;--node:#fff;--hot:#f59e0b;--hotbg:#fff0c9;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1020;--card:#181a2f;--ink:#eceefa;--mut:#9da1bd;--line:#2d304d;--acc:#8d84ff;--soft:#292850;--node:#222542;--hot:#fbbf24;--hotbg:#55420c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1020;--card:#181a2f;--ink:#eceefa;--mut:#9da1bd;--line:#2d304d;--acc:#8d84ff;--soft:#292850;--node:#222542;--hot:#fbbf24;--hotbg:#55420c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Manrope,system-ui,sans-serif}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr) 340px;gap:14px;padding:14px;align-items:start}
+h1{font-size:1.15rem;line-height:1.3;margin:4px 8px 12px}h2{margin:0;font-size:1.5rem}p{color:var(--mut);margin:4px 0 10px;max-width:75ch}
+nav{display:flex;flex-direction:column;gap:2px}nav button{text-align:left;border:0;background:none}
+button,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 12px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--acc)}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+nav button[aria-pressed=true],.main{background:var(--acc);color:var(--card);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#view{display:block;width:100%;height:400px;background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/22px 22px;border-radius:10px}
+#msg{background:var(--soft);border-radius:10px;padding:10px 14px;font-weight:800;margin:10px 0;min-height:42px}
+#seek{flex:1;min-width:100px;accent-color:var(--acc)}
+.node rect,.node circle{fill:var(--node);stroke:var(--acc);stroke-width:3;transition:fill .25s,stroke .25s}.node{cursor:pointer}
+.node.hot rect,.node.hot circle{fill:var(--hotbg);stroke:var(--hot);stroke-width:5}
+svg text{fill:var(--ink);text-anchor:middle;dominant-baseline:central;font-weight:800}svg .small{fill:var(--mut);font-weight:600}
+line{stroke:var(--mut);stroke-width:2.5}.w{paint-order:stroke;stroke:var(--card);stroke-width:8px}marker path{fill:var(--mut)}
+pre,textarea{font:12.5px/1.7 'JetBrains Mono',monospace}pre{margin:0;overflow:auto}
+pre span{display:block;white-space:pre-wrap;padding:0 8px;border-left:3px solid transparent}pre .on{background:var(--hotbg);border-color:var(--hot)}
+textarea{width:100%;background:var(--bg)}
+#log{max-height:170px;overflow:auto;margin:6px 0 0;padding-left:28px;position:relative}#log li{cursor:pointer;color:var(--mut)}#log li.on{color:var(--acc);font-weight:800}
+@media(max-width:1100px){.app{grid-template-columns:minmax(0,1fr)}nav{flex-direction:row;flex-wrap:wrap}}
+#about{color:var(--ink);margin-top:0}.tag{background:var(--soft);border-radius:99px;padding:2px 10px}#big{font-weight:800;margin-top:10px}#info{margin:0}
+</style></head><body><div class="app">
+<div><h1>Veri Yapıları Atölyesi</h1><nav id="nav"></nav></div>
+<main><h2 id="title"></h2><div class="card"><p id="about"></p><div class="row" id="uses"><b>Kullanım alanları</b></div><p id="big"></p><p id="info"></p></div>
+<div class="card"><div class="row"><input id="arg" placeholder="Değer" aria-label="Değer" size="10"><span id="ops" class="row"></span></div></div>
+<div class="card"><svg id="view" role="img" aria-label="Veri yapısı çizimi"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs><g id="eg"></g><g id="ng"></g></svg>
+<div id="msg" aria-live="polite"></div>
+<div class="row"><button id="prev" aria-label="Önceki adım">⏮</button><button id="play" class="main">Oynat</button><button id="next" aria-label="Sonraki adım">⏭</button><input type="range" id="seek" min="0" aria-label="Adım"><span id="step"></span><select id="spd" aria-label="Hız"><option value="1600">0.5×</option><option value="900" selected>1×</option><option value="450">2×</option><option value="200">4×</option></select><button id="rst">Sıfırla</button></div></div></main>
+<aside><div class="card"><pre id="code"></pre></div>
+<div class="card"><textarea id="cmd" rows="4" aria-label="Komutlar, her satıra bir tane"></textarea><button id="run" class="main">Komutları çalıştır</button></div>
+<div class="card"><b>Adım geçmişi</b><ol id="log"></ol></div></aside></div>
+<script>
+const $=s=>document.querySelector(s);let F=[],fi=0,M,playing=false,timer;
+const N=(id,x,y,t,o={})=>({id,x,y,t:String(t),...o});
+const snap=(m,l,h=[])=>F.push({d:M.draw(),m,l,h});
+const num=v=>{const n=Number(v);if(v===''||v===undefined||!isFinite(n))throw'Sayısal bir değer gir.';return n};
+const nat=v=>{const n=num(v);if(!Number.isInteger(n)||n<0)throw'0 veya pozitif bir tam sayı gir.';return n};
+const full=a=>{if(a.length>=10)throw'Liste dolu (gösterim sınırı: 10).'};
+const row=(a,p,y=0,lab=true)=>a.flatMap((v,i)=>[N(p+i,(i-(a.length-1)/2)*1.5,y,v??'·',{val:v})].concat(lab?[N(p+'i'+i,(i-(a.length-1)/2)*1.5,y-1,i,{small:1})]:[]));
+const chain=(a,extra)=>({n:a.map((o,i)=>N(o.id,(i-(a.length-1)/2)*2.3,0,o.v,{val:o.v})).concat(extra||[]),e:a.slice(1).map((o,i)=>[a[i].id,o.id,'',1])});
+let uid=0;const mk=v=>({id:'u'+uid++,v});
+
+const mods=[
+{t:'Dizi ve arama',i:'“binary” ile “linear” aramayı 37 için karşılaştır: kaç adım sürüyor?',
+code:`linear(x): for i in 0..n-1:
+  if a[i]==x return i
+binary(x): lo=0, hi=n-1
+  mid=(lo+hi)/2
+  if a[mid]==x return mid
+  else if a[mid]<x lo=mid+1
+  else hi=mid-1
+insert(x): sağa kaydır, yerine yaz
+delete(x): sola kaydır`,
+init(){this.a=[1,3,5,7,11,13,19,23,29,31,37,41]},
+draw(){return{n:row(this.a,'a'),e:[]}},
+ops:{linear(x){x=num(x);for(let i=0;i<this.a.length;i++){snap(`${i+1}. karşılaştırma: a[${i}]=${this.a[i]}`,'if a[i]==x',['a'+i]);if(this.a[i]===x)return}snap('Bulunamadı','for i')},
+binary(x){x=num(x);let l=0,h=this.a.length-1,k=0;while(l<=h){const m=(l+h)>>1;snap(`${++k}. adım: aralık [${l},${h}], orta a[${m}]=${this.a[m]}`,'mid=',['a'+m]);if(this.a[m]===x){snap(`Bulundu: indis ${m}, ${k} adım`,'return mid',['a'+m]);return}this.a[m]<x?l=m+1:h=m-1}snap('Bulunamadı','else hi')},
+insert(x){x=num(x);if(this.a.length>=14)throw'Dizi dolu (boyut sabit: 14).';let i=this.a.findIndex(v=>v>x);if(i<0)i=this.a.length;this.a.splice(i,0,x);snap(`${x} eklendi; ${this.a.length-1-i} eleman kaydırıldı`,'insert',['a'+i])},
+delete(x){const i=this.a.indexOf(num(x));if(i<0)throw'Dizide yok.';snap('Silinecek eleman','delete',['a'+i]);this.a.splice(i,1);snap(`${this.a.length-i} eleman sola kaydı`,'delete')}}},
+
+{t:'Bağlı liste',i:'“reverse” ile bağlantıların nasıl ters döndüğünü izle.',
+code:`addFirst(x): yeni.ileri=bas; bas=yeni
+addLast(x): while(t.ileri!=null) t=t.ileri
+  t.ileri=yeni
+search(x): while(t!=null && t.veri!=x)
+  t=t.ileri
+remove(x): onceki.ileri=t.ileri
+reverse(): t.ileri=onceki`,
+init(){this.a=[4,8,15].map(mk)},draw(){return chain(this.a)},
+walk(x){for(const o of this.a){snap(`t → ${o.v}`,'t=t.ileri',[o.id]);if(o.v===x)return o}},
+ops:{addFirst(x){full(this.a);const o=mk(num(x));this.a.unshift(o);snap('Yeni düğüm baş oldu','addFirst',[o.id])},
+addLast(x){full(this.a);const o=mk(num(x));this.walk();this.a.push(o);snap('Sona bağlandı','t.ileri=yeni',[o.id])},
+search(x){const o=this.walk(num(x));snap(o?'Bulundu':'Bulunamadı','search',o?[o.id]:[])},
+remove(x){const o=this.walk(num(x));if(!o)throw'Listede yok.';this.a=this.a.filter(p=>p!==o);snap('Bağlantı atlatıldı, düğüm silindi','onceki.ileri')},
+reverse(){this.a.reverse();snap('Bağlantılar ters çevrildi','reverse')}}},
+
+{t:'Yığıt (stack)',i:'postfix ve parantez komutlarına kendi ifadeni boşluksuz yaz.',
+code:`push(x): dizi[++ust]=x
+pop(): return dizi[ust--]
+postfix: sayı ise push
+  işleç ise b=pop, a=pop, push(a op b)
+parantez: '(' ise push
+  ')' ise pop (boşsa hata)`,
+init(){this.a=[3,7].map(mk)},
+draw(){return{n:this.a.length?this.a.map((o,i)=>N(o.id,0,i*1.2-3,o.v,{val:o.v,w:2.2})):[N('empty',0,0,'Yığıt boş',{small:1})],e:[]}},
+ops:{push(x){if(this.a.length>=8)throw'Stack overflow: yığıt dolu.';if(!x||String(x).length>6)throw'1–6 karakterlik bir değer gir.';const o=mk(x);this.a.push(o);snap(`push(${x})`,'push(x)',[o.id])},
+pop(){if(!this.a.length)throw'Stack underflow: yığıt boş.';const o=this.a.at(-1);snap(`pop() → ${o.v}`,'pop()',[o.id]);this.a.pop();snap(`${o.v} çıkarıldı`,'pop()')},
+postfix(s='845+-493/+*2^3+'){this.a=[];for(const c of s){if(/\d/.test(c)){this.a.push(mk(+c));snap(`${c} yığıta`,'sayı ise')}else{if(this.a.length<2||!'+-*/^'.includes(c))throw'Geçersiz postfix ifadesi.';const b=this.a.pop().v,a=this.a.pop().v,r={'+':a+b,'-':a-b,'*':a*b,'/':a/b,'^':a**b}[c];if(!isFinite(r))throw'Sıfıra bölme ya da çok büyük sonuç.';const o=mk(+r.toFixed(2));this.a.push(o);snap(`${a} ${c} ${b} = ${o.v}`,'işleç ise',[o.id])}}snap('Sonuç: '+this.a.map(o=>o.v),'postfix')},
+parantez(s='(A+B)-C*(D+1))'){this.a=[];for(const c of s){if(c==='('){this.a.push(mk(c));snap('( yığıta','parantez')}if(c===')'){if(!this.a.pop()){snap('Hata: eşi olmayan )','boşsa hata');return}snap(') bir ( ile eşleşti','pop (boşsa')}}snap(this.a.length?'Hata: kapanmamış ( var':'Parantezler dengeli','parantez')}}},
+
+{t:'Kuyruk (queue)',i:'Art arda enqueue ve dequeue yap; bas ve son dizinin sonundan başa döner.',
+code:`dolu(): bas==(son+1)%N
+bos(): bas==son
+enqueue(x): dizi[son]=x
+  son=(son+1)%N
+dequeue(): x=dizi[bas]
+  bas=(bas+1)%N`,
+init(){this.q=Array(8).fill(null);this.b=0;this.s=0;for(const v of[5,9,2])this.q[this.s++]=v},
+draw(){const p=(i,r)=>[r*Math.sin(i*Math.PI/4),r*Math.cos(i*Math.PI/4)];return{n:this.q.map((v,i)=>N('q'+i,...p(i,3),v??'·',{val:v})).concat(this.q.map((v,i)=>N('qi'+i,...p(i,4.2),i,{small:1})),N('b',...p(this.b,1.7),'bas',{small:1}),N('s',...p(this.s,.9),'son',{small:1})),e:[]}},
+ops:{enqueue(x){x=num(x);if(this.b===(this.s+1)%8)throw'Kuyruk dolu.';const i=this.s;this.q[i]=x;snap(`dizi[${i}]=${x}`,'dizi[son]',['q'+i]);this.s=(i+1)%8;snap('son ilerledi','son=(son',['s'])},
+dequeue(){if(this.b===this.s)throw'Kuyruk boş.';const i=this.b;snap(`Çıkan: ${this.q[i]}`,'x=dizi',['q'+i]);this.q[i]=null;this.b=(i+1)%8;snap('bas ilerledi','bas=(bas',['b'])}}},
+
+{t:'Hash tablosu',i:'“ornek” düğmesine bas, sonra “strateji” ile çakışma çözümünü değiştirip tekrar dene.',
+code:`linear: (h + i) % N
+quadratic: (h + i*i) % N
+double: (h + i*(7 - x%7)) % N
+chaining: tablo[h] listesine ekle
+search(x): aynı sırayı izle
+  boş göz görülürse yok`,
+S:['linear','quadratic','double','chaining'],m:0,
+init(){this.tab=Array.from({length:10},()=>[])},
+draw(){const n=[],e=[];this.tab.forEach((c,i)=>{const x=(i-4.5)*1.5;n.push(N('h'+i,x,2,c[0]??'·',{val:c[0]}),N('hi'+i,x,3,i,{small:1}));c.slice(1).forEach((v,j)=>{n.push(N(`c${i}_${j}`,x,.5-j*1.5,v,{val:v}));e.push([j?`c${i}_${j-1}`:'h'+i,`c${i}_${j}`,'',1])})});return{n,e}},
+probe(x,i){return(x%10+[i,i*i,i*(7-x%7),0][this.m])%10},
+find(x){for(let i=0;i<(this.m===3?1:10);i++){const p=this.probe(x,i),c=this.tab[p];snap(`${i+1}. deneme: göz ${p}`,this.S[this.m]+':',['h'+p]);if(c.includes(x))return{p,hit:1};if(!c.length||this.m===3)return{p};}return{}},
+ops:{insert(x){x=nat(x);const r=this.find(x);if(r.hit)throw'Zaten var.';if(r.p===undefined)throw'Bu stratejiyle boş göz bulunamadı.';const c=this.tab[r.p];if(c.length>3)throw'Bu zincir gösterim için doldu.';c.push(x);snap(`${x} → göz ${r.p}`,this.S[this.m]+':',['h'+r.p])},
+search(x){const r=this.find(nat(x));snap(r.hit?`Bulundu: göz ${r.p}`:'Tabloda yok','search')},
+ornek(){this.init();for(const v of[89,18,49,58,69])this.ops.insert.call(this,v)},
+strateji(){this.m=(this.m+1)%4;this.init();snap('Yeni strateji: '+this.S[this.m]+' (tablo boşaltıldı)',this.S[this.m]+':')}}},
+
+{t:'AVL ağacı',i:'“avl” ile dengelemeyi kapatıp sıralı sayılar ekle: ağaç listeye dönüşür.',
+code:`insert(x): x<d.veri ? sola : sağa
+dengesiz (|bf|>1):
+  sol-sol / sağ-sağ: tek rotasyon
+  sol-sağ / sağ-sol: çift rotasyon
+search(x): küçükse sol, büyükse sağ
+remove(x): yerine sol alttaki en büyük
+inorder: sol, kök, sağ
+preorder: kök, sol, sağ
+postorder: sol, sağ, kök`,
+on:true,
+init(){this.r=null;const f=F.length;for(const v of[7,4,12,2,6,15])this.r=this.add(this.r,v);F.length=f},
+h(d){return d?1+Math.max(this.h(d.l),this.h(d.r)):0},
+draw(){const n=[],e=[];let k=0,c=0;const all=d=>d?1+all(d.l)+all(d.r):0,tot=all(this.r);const go=(d,y)=>{if(!d)return;go(d.l,y+1);const x=(k++-(tot-1)/2)*1.1;n.push(N(d.id,x,3-y*1.7,d.v,{val:d.v,s:1}),N(d.id+'b',x+.1,2.2-y*1.7,this.h(d.r)-this.h(d.l),{small:1}));go(d.r,y+1);for(const q of[d.l,d.r])if(q)e.push([d.id,q.id])};go(this.r,0);return{n,e}},
+rot(d,a,b){const k=d[a];d[a]=k[b];k[b]=d;return k},
+fix(d){if(!this.on)return d;const bf=this.h(d.r)-this.h(d.l);if(Math.abs(bf)<2)return d;const a=bf<0?'l':'r',b=bf<0?'r':'l',c=d[a];const dbl=this.h(c[b])>this.h(c[a]);if(dbl)d[a]=this.rot(c,b,a);this.msg=`${d.v} dengesiz → ${dbl?'çift':'tek'} rotasyon`;return this.rot(d,a,b)},
+size(d){return d?1+this.size(d.l)+this.size(d.r):0},
+add(d,v){if(!d)return{...mk(v),l:null,r:null};if(v<d.v)d.l=this.add(d.l,v);else if(v>d.v)d.r=this.add(d.r,v);return this.fix(d)},
+del(d,v){if(!d)return d;if(v<d.v)d.l=this.del(d.l,v);else if(v>d.v)d.r=this.del(d.r,v);else{if(!d.l)return d.r;if(!d.r)return d.l;let m=d.l;while(m.r)m=m.r;d.v=m.v;d.l=this.del(d.l,m.v)}return this.fix(d)},
+path(x){let d=this.r;while(d){snap(`${x} ile ${d.v} karşılaştır`,'search(x)',[d.id]);if(d.v===x)return d;d=x<d.v?d.l:d.r}},
+trav(o){const out=[];const go=d=>{if(!d)return;const v=()=>{out.push(d.v);snap(out.join(' → '),o+':',[d.id])};if(o==='preorder')v();go(d.l);if(o==='inorder')v();go(d.r);if(o==='postorder')v()};go(this.r)},
+ops:{insert(x){x=num(x);if(this.path(x))throw'Zaten var.';if(this.size(this.r)>=31)throw'Ağaç dolu (gösterim sınırı: 31).';this.msg='';this.r=this.add(this.r,x);snap(this.msg||`${x} eklendi`,this.msg?'rotasyon':'insert')},
+search(x){const d=this.path(num(x));snap(d?'Bulundu':'Ağaçta yok','search(x)',d?[d.id]:[])},
+remove(x){x=num(x);if(!this.path(x))throw'Ağaçta yok.';this.r=this.del(this.r,x);snap(`${x} silindi`,'remove')},
+inorder(){this.trav('inorder')},preorder(){this.trav('preorder')},postorder(){this.trav('postorder')},
+avl(){this.on=!this.on;this.r=null;snap(`Dengeleme ${this.on?'açık':'kapalı'}; ağaç boşaltıldı`,'dengesiz')},
+ornek(){this.r=null;for(const v of[7,16,15,14,13,12,11,10,8,9])this.ops.insert.call(this,v)}}},
+
+{t:'Heap (max)',i:'Kökten büyük bir sayı ekle ve yukarı tırmanışını izle.',
+code:`insert(x): sona ekle
+  yukarı: ebeveynden büyükse yer değiştir
+delMax(): sonu köke taşı
+  aşağı: büyük çocukla yer değiştir`,
+init(){this.a=[16,14,10,8,7,9,3,2,4,1]},
+draw(){const n=row(this.a,'a',-3.5),e=[];this.a.forEach((v,i)=>{const d=Math.floor(Math.log2(i+1)),w=16/2**d;n.push(N('t'+i,-8+w*(i-2**d+1.5),3.5-d*1.6,v,{val:v,s:1}));if(i)e.push(['t'+((i-1)>>1),'t'+i])});return{n,e}},
+swap(i,j,l){[this.a[i],this.a[j]]=[this.a[j],this.a[i]];snap(`${this.a[i]} ↔ ${this.a[j]}`,l,['t'+i,'t'+j,'a'+i,'a'+j])},
+ops:{insert(x){if(this.a.length>=15)throw'Heap gösterimi dolu.';let i=this.a.push(num(x))-1;snap('Sona eklendi','insert',['t'+i]);while(i&&this.a[i]>this.a[(i-1)>>1]){const p=(i-1)>>1;this.swap(i,p,'yukarı');i=p}snap('Yığın özelliği sağlandı','yukarı')},
+delMax(){const a=this.a;if(!a.length)throw'Heap boş.';snap(`En büyük: ${a[0]}`,'delMax',['t0']);const l=a.pop();if(a.length){a[0]=l;snap('Son eleman köke','delMax',['t0']);let i=0;for(;;){let c=2*i+1;if(a[c+1]>a[c])c++;if(!(a[c]>a[i]))break;this.swap(i,c,'aşağı');i=c}}snap('Tamamlandı','aşağı')}}},
+
+{t:'Ayrık küme',i:'union ile kümeleri birleştir (örnek değer: 1,2), sonra find çalıştır.',
+code:`find(x): if p[x]!=x return find(p[x])
+  return x
+union(a,b): x=find(a), y=find(b)
+  sığ ağacın kökü derin olana bağlanır`,
+init(){this.p=[0,1,2,3,4,5,6,7];this.d=Array(8).fill(1)},
+draw(){const dp=i=>this.p[i]===i?0:1+dp(this.p[i]);return{n:this.p.map((p,i)=>N('s'+i,(i-3.5)*1.7,2-dp(i)*2,i,{val:i,s:1})),e:this.p.flatMap((p,i)=>p===i?[]:[['s'+i,'s'+p,'',1]])}},
+root(x){x=num(x);if(!(x in this.p))throw'0–7 arası bir öge gir.';snap(`${x} inceleniyor`,'find(x)',['s'+x]);return this.p[x]===x?x:this.root(this.p[x])},
+ops:{find(x){const r=this.root(x);snap('Temsilci: '+r,'return x',['s'+r])},
+union(a,b){let x=this.root(a),y=this.root(b);if(x===y){snap('Zaten aynı kümede','union');return}if(this.d[x]<this.d[y])[x,y]=[y,x];this.p[y]=x;if(this.d[x]===this.d[y])this.d[x]++;snap(`${y} kökü ${x} altına bağlandı`,'sığ ağacın',['s'+x,'s'+y])}}},
+
+{t:'Graf',i:'Bir düğüme tıkla, ardından bfs, dfs veya dijkstra çalıştır.',
+code:`bfs(s): kuyruk=[s]; u=kuyruktan al
+  görülmemiş komşuları kuyruğa ekle
+dfs(u): ziyaret et
+  her görülmemiş komşu v için dfs(v)
+dijkstra(s): u = en küçük d
+  if d[u]+w < d[v]: d[v]=d[u]+w`,
+init(){this.E=[[0,1,3],[0,2,5],[0,4,11],[1,2,1],[1,3,6],[2,3,4],[2,4,6],[3,4,1]]},
+P:[[-5,0],[-2,3],[-2,-3],[3,3],[3,-3]],
+draw(){return{n:this.P.map(([x,y],i)=>N('g'+i,x,y,i,{val:i,s:1})),e:this.E.map(([a,b,w])=>['g'+a,'g'+b,w])}},
+adj(u){return this.E.flatMap(([a,b,w])=>a===u?[[b,w]]:b===u?[[a,w]]:[])},
+src(s){s=s===''||s===undefined?0:num(s);if(!this.P[s])throw'0–4 arası düğüm gir.';return s},
+ops:{bfs(s){s=this.src(s);const q=[s],seen=new Set(q),o=[];while(q.length){const u=q.shift();o.push(u);for(const[v]of this.adj(u))if(!seen.has(v)){seen.add(v);q.push(v)}snap(`Sıra: ${o} | Kuyruk: [${q}]`,'kuyruktan',o.map(i=>'g'+i))}},
+dfs(s){const seen=[];const go=u=>{seen.push(u);snap('Ziyaret sırası: '+seen,'ziyaret',seen.map(i=>'g'+i));for(const[v]of this.adj(u))if(!seen.includes(v))go(v)};go(this.src(s))},
+dijkstra(s){s=this.src(s);const d=Array(5).fill(Infinity),done=new Set;d[s]=0;while(done.size<5){let u=-1;d.forEach((v,i)=>{if(!done.has(i)&&(u<0||v<d[u]))u=i});done.add(u);snap(`u=${u} | d=[${d.map(v=>v===Infinity?'∞':v)}]`,'en küçük',['g'+u]);for(const[v,w]of this.adj(u))if(d[u]+w<d[v]){d[v]=d[u]+w;snap(`d[${v}]=${d[v]} (${u} üzerinden)`,'if d[u]+w',['g'+u,'g'+v])}}snap(`${s} kaynağından maliyetler: [${d}]`,'dijkstra')}}},
+
+{t:'Trie',i:'Ortak harfle başlayan kelimeler ekle ve dalların paylaşımını gör.',
+code:`insert(w): her harf için
+  çocuk yoksa oluştur
+  son düğümü işaretle
+search(w): harfleri izle
+  işaretli düğümde bitiyorsa var`,
+init(){this.r={id:'r',k:{}};const f=F.length;for(const w of['kod','kol','ağaç'])this.add(w);F.length=f},
+add(w){let d=this.r;for(const c of w){d=d.k[c]||=(({id:mk().id,c,k:{}}));snap(`'${c}' harfi`,'çocuk yoksa',[d.id])}d.end=1},
+draw(){const n=[],e=[];let leaf=0;const go=(d,y)=>{const ks=Object.values(d.k),xs=ks.map(q=>{e.push([d.id,q.id]);return go(q,y+1)});const x=xs.length?(xs[0]+xs.at(-1))/2:leaf++*1.6;n.push(N(d.id,x,3.5-y*1.5,d.c?d.c+(d.end?'*':''):'kök',{s:1}));return x};const c=go(this.r,0);n.forEach(o=>o.x-=c);return{n,e}},
+ops:{insert(w=''){w=w.toLocaleLowerCase('tr');if(!/^\p{L}{1,6}$/u.test(w))throw'1–6 harfli bir kelime gir.';if(!this.r.k[w[0]]&&Object.keys(this.r.k).length>5)throw'En çok 6 farklı ilk harf gösterilebilir.';this.add(w);snap('Kelime eklendi','işaretle')},
+search(w=''){let d=this.r;for(const c of w.toLocaleLowerCase('tr')){d=d.k[c];if(!d)break;snap(`'${c}' bulundu`,'harfleri izle',[d.id])}snap(d?.end?'Kelime var':'Kelime yok','işaretli')}}}
+];
+
+const D=[["Aynı türden elemanları bellekte yan yana tutar. İndisi bilinen elemana tek adımda ulaşılır; araya ekleme ve silmede elemanlar kaydırılır.", ["Tablolar ve matrisler", "Görüntü pikselleri", "Diğer yapıların temeli"], "Erişim O(1) · Doğrusal arama O(n) · İkili arama (sıralı dizide) O(log n) · Ekleme/silme O(n)"], ["Her biri veriyi ve sonraki düğümün adresini tutan düğümler zinciridir. Boyutu çalışırken büyür ve küçülür; istenen elemana baştan yürüyerek gidilir.", ["Müzik çalma listesi", "Bellek yönetimi", "Yığıt ve kuyruk gerçekleme"], "Başa ekleme O(1) · Sona ekleme O(n) · Arama/silme O(n)"], ["Son giren ilk çıkar (LIFO). Ekleme ve çıkarma yalnızca en üstten yapılır; üst üste duran tabaklar gibi.", ["Geri al (undo)", "Tarayıcıda geri tuşu", "Fonksiyon çağrıları", "İfade hesaplama"], "push O(1) · pop O(1) · Arama O(n)"], ["İlk giren ilk çıkar (FIFO). Ekleme sondan, çıkarma baştan yapılır. Dairesel dizi, boşalan gözleri yeniden kullanır.", ["Yazıcı kuyruğu", "İşletim sistemi görev sırası", "Ağ paketleri", "BFS"], "enqueue O(1) · dequeue O(1) · Arama O(n)"], ["Anahtarı bir hash fonksiyonuyla dizi indisine çevirir, böylece aramadan doğrudan ilgili göze gidilir. İki anahtar aynı göze düşerse çakışma çözülür.", ["Sözlük ve map yapıları", "Önbellek", "Veritabanı indeksi", "Parola özetlerinin saklanması"], "Arama/ekleme/silme ortalama O(1), en kötü O(n)"], ["İkili arama ağacında küçük değerler sola, büyükler sağa gider. AVL, alt ağaçların boy farkını en çok 1 tutmak için döndürme yapar. Düğüm altındaki sayı bu farktır.", ["Sıralı veri tutma", "Aralık sorguları", "Okuması ağır bellek içi indeksler"], "Arama/ekleme/silme O(log n) · Gezinti O(n) · Dengesiz ağaçta O(n)"], ["Her ebeveynin çocuklarından büyük olduğu tam ikili ağaçtır (max-heap). Dizide saklanır ve en büyük eleman her zaman köktedir.", ["Öncelikli kuyruk", "İş zamanlayıcı", "Heap sort", "En kısa yol algoritmaları"], "En büyüğü okuma O(1) · Ekleme/silme O(log n) · Arama O(n)"], ["Ortak elemanı olmayan kümeleri izler. Her küme bir ağaçtır; iki eleman aynı köke sahipse aynı kümededir.", ["Ağda bağlantı kontrolü", "Kruskal algoritması", "Görüntü bölütleme"], "find O(log n) · union O(log n)"], ["Düğümler ve onları bağlayan kenarlardan oluşur. Kenarlar yönlü ya da ağırlıklı olabilir; buradaki graf yönsüz ve ağırlıklıdır.", ["Harita ve navigasyon", "Sosyal ağlar", "Yönlendirme protokolleri"], "BFS/DFS O(V+E) · Dijkstra (bu basit sürüm) O(V²)"], ["Kelimeleri harf harf ağaçta saklar; ortak ön ekler aynı yolu paylaşır. * işareti kelime sonunu gösterir.", ["Otomatik tamamlama", "Yazım denetimi", "IP yönlendirme"], "Arama/ekleme O(L), L: kelime uzunluğu"]];
+const U=60,cur=new Map,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let box=[0,0,600,400],goal=[...box];
+const el=(tag,at={},text)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in at)e.setAttribute(k,at[k]);if(text!==undefined)e.textContent=text;return e};
+let lines=[];
+function render(){const f=F[fi];if(!f)return;const seen=new Set;
+for(const n of f.d.n){seen.add(n.id);const x=n.x*U,y=-n.y*U,key=n.t+(n.small?'s':'');let o=cur.get(n.id);
+if(o&&o.key!==key){o.g.remove();o=null}
+if(!o){const g=el('g',{class:n.small?'':'node'});if(!n.small){const w=(n.w||1.2)*U;g.append(n.s?el('circle',{r:36}):el('rect',{x:-w/2,y:-30,width:w,height:60,rx:12}));g.onclick=()=>{if(o.n.val!=null){$('#arg').value=o.n.val;$('#msg').textContent=`Seçildi: ${o.n.val}. Şimdi bir işlem düğmesine bas.`}}}
+g.append(el('text',{class:n.small?'small':'','font-size':Math.min(n.small?18:23,90/Math.max(n.t.length,1)*(n.small?2:1))},n.t));$('#ng').append(g);o={g,key,x,y:y-40};cur.set(n.id,o)}
+o.n=n;o.tx=x;o.ty=y;o.g.classList.toggle('hot',f.h.includes(n.id))}
+for(const[id,o]of cur)if(!seen.has(id)){o.g.remove();cur.delete(id)}
+$('#eg').replaceChildren();lines=f.d.e.map(([a,b,w,dir])=>{const l=el('line',dir?{'marker-end':'url(#ar)'}:{}),t=w?el('text',{class:'w','font-size':18},w):null;$('#eg').append(l);if(t)$('#eg').append(t);return{a,b,l,t}});
+const xs=f.d.n.map(n=>n.x*U),ys=f.d.n.map(n=>-n.y*U);if(xs.length){const w=Math.max(600,Math.max(...xs)-Math.min(...xs)+150),h=Math.max(380,Math.max(...ys)-Math.min(...ys)+120);goal=[(Math.max(...xs)+Math.min(...xs)-w)/2,(Math.max(...ys)+Math.min(...ys)-h)/2,w,h]}
+$('#msg').textContent=f.m;$('#step').textContent=`${fi+1}/${F.length}`;$('#seek').max=F.length-1;$('#seek').value=fi;$('#play').textContent=playing?'Durdur':'Oynat';
+let hit=false;$('#code').replaceChildren(...M.code.split('\n').map(t=>{const s=document.createElement('span');s.textContent=t;if(!hit&&f.l&&t.includes(f.l)){s.className='on';hit=true}return s}));
+const log=$('#log');log.replaceChildren(...F.slice(0,fi+1).map((s,i)=>{const li=document.createElement('li');li.textContent=s.m;if(i===fi)li.className='on';li.onclick=()=>{stop();fi=i;render()};return li}));log.scrollTop=log.scrollHeight}
+function loop(){requestAnimationFrame(loop);const k=calm?1:.16;
+for(const o of cur.values()){o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;o.g.setAttribute('transform',`translate(${o.x},${o.y})`)}
+for(const{a,b,l,t}of lines){const p=cur.get(a),q=cur.get(b);if(!p||!q)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,r=38/d;l.setAttribute('x1',p.x+dx*r);l.setAttribute('y1',p.y+dy*r);l.setAttribute('x2',q.x-dx*r);l.setAttribute('y2',q.y-dy*r);if(t){t.setAttribute('x',p.x+dx*.38);t.setAttribute('y',p.y+dy*.38)}}
+box=box.map((v,i)=>v+(goal[i]-v)*k);$('#view').setAttribute('viewBox',box.join(' '))}
+function stop(){playing=false;clearTimeout(timer);$('#play').textContent='Oynat'}
+function tick(){if(!playing)return;if(fi<F.length-1){fi++;render();timer=setTimeout(tick,+$('#spd').value)}else stop()}
+function play(){stop();playing=true;render();timer=setTimeout(tick,+$('#spd').value)}
+function run(list){stop();F=[];fi=0;try{for(const[op,...a]of list){if(!Object.hasOwn(M.ops,op))throw`Bilinmeyen komut: ${op}. Kullanılabilir: ${Object.keys(M.ops).join(', ')}`;M.ops[op].apply(M,a)}}catch(e){snap(typeof e==='string'?e:'Komut çalıştırılamadı.')}if(!F.length)snap('Tamam');play()}
+function parse(line){const m=line.trim().match(/^(\w+)\s*(?:\((.*)\)|\s(.*))?;?$/);if(!m)return[line.trim()];const a=m[2]??m[3];if(!a)return[m[1]];return[m[1],...(['postfix','parantez'].includes(m[1])?[a]:a.split(/[,\s]+/))]}
+$('#run').onclick=()=>run($('#cmd').value.split('\n').filter(s=>s.trim()).map(parse));
+$('#prev').onclick=()=>{stop();if(fi)fi--;render()};$('#next').onclick=()=>{stop();if(fi<F.length-1)fi++;render()};
+$('#seek').oninput=e=>{stop();fi=+e.target.value;render()};
+$('#play').onclick=()=>{if(playing)stop();else{if(fi===F.length-1)fi=0;play()}};
+const samples=['binary(37)\nlinear(37)','addFirst(1)\naddLast(23)\nreverse()','postfix(845+-493/+*2^3+)\nparantez((a+b))-(c+d)','enqueue(4)\ndequeue()\nenqueue(6)','ornek()\nsearch(58)','insert(8)\ninsert(9)\ninorder()','insert(18)\ndelMax()','union(1,2)\nunion(3,4)\nunion(2,4)\nfind(4)','bfs(0)\ndfs(0)\ndijkstra(0)','insert(koç)\nsearch(kol)'];
+function open(i){stop();M=mods[i];F=[];fi=0;cur.forEach(o=>o.g.remove());cur.clear();M.init();snap(M.t+' hazır. Bir düğmeye bas veya komut çalıştır.');
+$('#title').textContent=M.t;$('#info').textContent='Dene: '+M.i;const[about,uses,big]=D[i];$('#about').textContent=about;$('#big').textContent=big;$('#uses').replaceChildren($('#uses').firstChild,...uses.map(u=>{const t=document.createElement('span');t.className='tag';t.textContent=u;return t}));$('#arg').value='';$('#cmd').value=samples[i];
+$('#ops').replaceChildren(...Object.keys(M.ops).map(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{const v=$('#arg').value.trim();run([k==='union'?[k,...v.split(/[,\s]+/)]:v?[k,v]:[k]])};return b}));
+[...$('#nav').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));render()}
+mods.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m.t;b.onclick=()=>open(i);$('#nav').append(b)});
+$('#rst').onclick=()=>open(mods.indexOf(M));
+open(0);loop();
+</script></body></html>
